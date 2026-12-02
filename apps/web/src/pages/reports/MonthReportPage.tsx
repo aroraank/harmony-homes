@@ -123,7 +123,7 @@ export default function MonthReportPage() {
       ],
       r.units.map((u) => [
         u.unit_code,
-        u.unit_name,
+        u.resident_name ?? u.unit_name,
         u.status,
         rupees(u.due_paise),
         rupees(u.paid_paise),
@@ -199,7 +199,7 @@ export default function MonthReportPage() {
             head: ['Flat', 'Name', 'Due', 'Paid', 'Pending', 'Note'],
             body: pendingUnits.map((u) => [
               u.unit_code,
-              u.unit_name,
+              u.resident_name ?? u.unit_name,
               pdfINR(u.due_paise),
               pdfINR(u.paid_paise),
               pdfINR(u.pending_paise),
@@ -543,7 +543,7 @@ function UnitGrid({ units, show, isAdmin }: { units: MonthReport['units']; show:
             <span className="tabular whitespace-nowrap font-bold">{u.unit_code}</span>
             <StatusChip status={u.status} />
           </div>
-          <p className="truncate text-[12.5px] text-foreground">{u.unit_name}</p>
+          <p className="truncate text-[12.5px] text-foreground">{u.resident_name ?? u.unit_name}</p>
           {isAdmin && u.phone && (
             <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
               <Phone className="size-3" /> {u.phone}

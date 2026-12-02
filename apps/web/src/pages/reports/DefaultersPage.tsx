@@ -106,7 +106,7 @@ export default function DefaultersPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="break-words text-[13.5px] font-bold">
-                        {unitLabel(d.unit_code, d.unit_name)}
+                        {d.resident_name ?? unitLabel(d.unit_code, d.unit_name)}
                       </p>
                       <p className="break-words text-[13px] font-semibold text-muted-foreground">
                         {(d.periods ?? []).length <= 2

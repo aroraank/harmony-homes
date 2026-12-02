@@ -87,12 +87,15 @@ function FeeAckCard({ c }: { c: FeeChangeOverview }) {
             {[...pending, ...done].map((f) => (
               <li key={f.unit_id} className="flex items-center gap-3 px-4 py-2.5">
                 <span className="w-16 shrink-0 text-[13.5px] font-bold">{f.code}</span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">
-                  {f.status === 'acknowledged' && f.at
-                    ? `${f.who ? `${f.who} · ` : ''}${formatDateTime(f.at)}`
-                    : f.status === 'seen_by_admin'
-                      ? t('Admin has seen the notice')
-                      : t('Not yet acknowledged')}
+                <span className="min-w-0 flex-1">
+                  {f.resident_name && <span className="block truncate text-[13.5px] font-semibold">{f.resident_name}</span>}
+                  <span className="block truncate text-[12.5px] text-muted-foreground">
+                    {f.status === 'acknowledged' && f.at
+                      ? `${f.who && f.who !== f.resident_name ? `${f.who} · ` : ''}${formatDateTime(f.at)}`
+                      : f.status === 'seen_by_admin'
+                        ? t('Admin has seen the notice')
+                        : t('Not yet acknowledged')}
+                  </span>
                 </span>
                 {f.status === 'acknowledged' ? (
                   <Chip tone="ok">
@@ -156,7 +159,9 @@ function VehicleComplianceCard({ c }: { c: VehicleCompliance }) {
               {order.map((f) => (
                 <li key={f.unit_id} className="flex items-center gap-3 px-4 py-2.5">
                   <span className="w-16 shrink-0 text-[13.5px] font-bold">{f.code}</span>
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">
+                  <span className="min-w-0 flex-1">
+                    {f.resident_name && <span className="block truncate text-[13.5px] font-semibold">{f.resident_name}</span>}
+                    <span className="block truncate text-[12.5px] text-muted-foreground">
                     {f.status === 'has_vehicles'
                       ? t('{{n}} vehicle(s)', { n: f.vehicle_count }) +
                         (f.tenant_count ? ` · ${t('{{n}} tenant', { n: f.tenant_count })}` : '')
@@ -165,6 +170,7 @@ function VehicleComplianceCard({ c }: { c: VehicleCompliance }) {
                           ? t('Marked "no vehicle" on {{d}}', { d: formatDateTime(f.no_vehicle_at) })
                           : t('Marked "no vehicle"')
                         : t('{{n}} of 3 skips used', { n: f.skips_used })}
+                    </span>
                   </span>
                   {f.status === 'has_vehicles' ? (
                     <Chip tone="ok">{t('Added')}</Chip>

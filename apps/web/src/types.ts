@@ -275,6 +275,7 @@ export interface FeeChangeOverview {
     unit_id: string;
     code: string;
     name: string;
+    resident_name?: string | null;
     status: 'acknowledged' | 'seen_by_admin' | 'pending';
     at: string | null;
     who: string | null;
@@ -286,6 +287,7 @@ export interface VehicleCompliance {
     unit_id: string;
     code: string;
     name: string;
+    resident_name?: string | null;
     status: 'has_vehicles' | 'no_vehicle' | 'pending';
     vehicle_count: number;
     tenant_count: number;
@@ -459,7 +461,7 @@ export interface MonthReport {
     fund: string;
     category: string;
   }[];
-  units: ({ unit_id: string; unit_code: string; unit_name: string; phone?: string | null } & PeriodStatus)[];
+  units: ({ unit_id: string; unit_code: string; unit_name: string; resident_name?: string | null; phone?: string | null } & PeriodStatus)[];
   extra_payers: { unit_id: string; unit_code: string; extra_paise: number }[];
 }
 
@@ -504,6 +506,7 @@ export interface Defaulter {
   unit_id: string;
   unit_code: string;
   unit_name: string;
+  resident_name?: string | null;
   pending_paise: number;
   months_overdue: number;
   events_overdue: number;
@@ -550,6 +553,7 @@ export interface EventReport {
     unit_id: string;
     unit_code: string;
     unit_name: string;
+    resident_name?: string | null;
     phone?: string | null;
     expected: boolean;
     exclusion_reason: string | null;

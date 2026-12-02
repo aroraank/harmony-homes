@@ -187,7 +187,7 @@ export default function EventDetailPage() {
       ],
       r.units.map((u) => [
         u.unit_code,
-        u.unit_name,
+        u.resident_name ?? u.unit_name,
         u.expected ? 'yes' : 'no',
         u.exclusion_reason,
         rupees(u.due_paise),
@@ -230,7 +230,7 @@ export default function EventDetailPage() {
             head: ['Flat', 'Name', 'Due', 'Paid', 'Status', 'Note'],
             body: r.units.map((u) => [
               u.unit_code,
-              u.unit_name,
+              u.resident_name ?? u.unit_name,
               pdfINR(u.due_paise),
               pdfINR(u.paid_paise),
               u.expected ? u.status : `excluded: ${u.exclusion_reason ?? ''}`,
@@ -389,7 +389,7 @@ export default function EventDetailPage() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="tabular font-bold">{u.unit_code}</p>
-                  <p className="truncate text-[12.5px] text-foreground">{u.unit_name}</p>
+                  <p className="truncate text-[12.5px] text-foreground">{u.resident_name ?? u.unit_name}</p>
                   {m.isAdmin && u.phone && (
                     <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
                       <Phone className="size-3" /> {u.phone}
@@ -417,7 +417,7 @@ export default function EventDetailPage() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="tabular font-bold">{u.unit_code}</p>
-                  <p className="truncate text-[12.5px] text-foreground">{u.unit_name}</p>
+                  <p className="truncate text-[12.5px] text-foreground">{u.resident_name ?? u.unit_name}</p>
                   {m.isAdmin && u.phone && (
                     <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
                       <Phone className="size-3" /> {u.phone}
@@ -447,7 +447,7 @@ export default function EventDetailPage() {
             <div className="flex items-center justify-between">
               <span className="tabular font-bold">{u.unit_code}</span>
             </div>
-            <p className="mt-0.5 truncate text-[12px] text-foreground">{u.unit_name}</p>
+            <p className="mt-0.5 truncate text-[12px] text-foreground">{u.resident_name ?? u.unit_name}</p>
             {m.isAdmin && u.phone && (
               <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Phone className="size-3" /> {u.phone}
@@ -660,7 +660,7 @@ export default function EventDetailPage() {
                         }
                       />
                       <span className="tabular w-16 text-sm font-bold">{u.unit_code}</span>
-                      <span className="break-words text-[12.5px] text-muted-foreground">{u.unit_name}</span>
+                      <span className="break-words text-[12.5px] text-muted-foreground">{u.resident_name ?? u.unit_name}</span>
                     </label>
                     {out && (
                       <Input
