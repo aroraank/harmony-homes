@@ -35,6 +35,9 @@ export function isViewingAs(): boolean {
 
 /** RPCs that only read. Everything else is refused in the app while viewing as someone. */
 export const READ_ONLY_RPCS = new Set([
+  'ad_admin_overview',
+  'ad_board',
+  'my_advertiser_context',
   'check_duplicate_reference',
   'contact_directory',
   'dashboard',
@@ -69,6 +72,8 @@ export const READ_ONLY_RPCS = new Set([
 
 /** Background bookkeeping writes that are quietly skipped (no error toast) while viewing. */
 export const SILENT_SKIP_RPCS = new Set([
+  'ad_popup_closed',
+  'ad_record_view',
   'log_statement_export',
   'mark_notices_delivered',
   'mark_notice_opened',

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1200" height="480" fill="#0b4f6c"/>
+  <circle cx="1080" cy="90" r="250" fill="#f6ae2d"/>
+  <circle cx="1080" cy="90" r="165" fill="#ffcb5c"/>
+  <text x="70" y="150" font-size="34" font-weight="700" fill="#ffd98a" letter-spacing="3">YOUR ADVERTISEMENT</text>
+  <text x="66" y="255" font-size="92" font-weight="800" fill="#ffffff">Your Shop Name</text>
+  <text x="70" y="320" font-size="40" fill="#cfeaf6">Your products, services and offers</text>
+  <rect x="70" y="360" width="470" height="80" rx="20" fill="#f6ae2d"/>
+  <text x="305" y="412" font-size="36" font-weight="700" fill="#0b2f40" text-anchor="middle">Special offer here</text>
+</svg>

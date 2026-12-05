@@ -9,7 +9,7 @@ export const MAX_FILE_BYTES = 600 * 1024; // images, after on-device compression
 export const MAX_PDF_BYTES = 1.5 * 1024 * 1024; // PDFs aren't compressed, so they get a bit more room
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 
-export type UploadKind = 'claims' | 'concerns' | 'ledger' | 'notices' | 'settings' | 'events';
+export type UploadKind = 'claims' | 'concerns' | 'ledger' | 'notices' | 'settings' | 'events' | 'ads';
 
 export function validateFile(f: File, opts: { imagesOnly?: boolean; maxBytes?: number } = {}): string | null {
   const isPdf = f.type === 'application/pdf';

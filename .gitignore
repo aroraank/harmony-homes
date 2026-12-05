@@ -15,3 +15,10 @@ supabase/.branches
 # Vite writes one of these each time it loads the config in SSR mode (e.g. during build) -- junk.
 *.timestamp-*.mjs
 *.timestamp-*.cjs
+
+# local-only files, never commit
+_to_delete/
+Claude outputs/
+*.tgz
+# one-time fix containing residents' names
+supabase/data-fixes/*owner_names*.sql

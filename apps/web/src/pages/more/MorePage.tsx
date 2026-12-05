@@ -99,6 +99,7 @@ export default function MorePage() {
     { to: '/admin/audit', label: t('Audit log'), Icon: FileClock, adminOnly: true },
     { to: '/admin/alerts', label: t('Security alerts'), Icon: ShieldAlert, adminOnly: true },
     { to: '/admin/visitors', label: t('Visitor vehicles'), Icon: LogIn, adminOnly: true },
+    { to: '/admin/ads', label: t('Advertisements'), Icon: Megaphone, perm: 'manage_settings' },
     { to: '/admin/gate-logins', label: t('Gate logins'), Icon: ShieldCheck, perm: 'manage_users' },
   ];
   const visibleAdmin = admin.filter((i) => (i.perm ? m.can(i.perm) : i.adminOnly ? m.isAdmin : true));

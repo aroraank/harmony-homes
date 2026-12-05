@@ -4,6 +4,8 @@
 //   create_staff         { society_id, username, full_name, phone?, role }
 //   create_guard         { society_id, username, full_name, phone? }   -> gate login (not a member)
 //   reset_guard_password { guard_id }                                  -> new one-time PIN for a gate login
+//   create_advertiser_login { advertiser_id, username, full_name } -> advertiser preview login (not a member)
+//   reset_advertiser_password { login_id }              -> new one-time PIN for an advertiser login
 //   approve_registration { membership_id, replace? }
 //   view_as              { society_id, membership_id }   -> super admin only; one-time read-only sign-in token
 import {
@@ -29,6 +31,8 @@ type Body = {
   role?: string;
   replace?: boolean;
   guard_id?: string;
+  advertiser_id?: string;
+  login_id?: string;
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -235,6 +239,79 @@ Deno.serve(
           p_actor: actor.id,
           p_society: ctx.society_id,
           p_action: 'reset_guard_password',
+          p_details: { user_id: ctx.user_id, username },
+        });
+        return json(req, { username, password });
+      }
+
+      case 'create_advertiser_login': {
+        // Like a gate login, an advertiser login is NOT a membership: it can only read its own ads.
+        if (!body.advertiser_id || !UUID_RE.test(body.advertiser_id))
+          throw new HttpError(400, 'Missing advertiser.');
+        const { data: info, error } = await svc.rpc('_advertiser_for_admin_action', {
+          p_actor: actor.id,
+          p_advertiser: body.advertiser_id,
+          p_login: null,
+        });
+        if (error) rpcError(error);
+        const adv = info as { society_id: string; slug: string };
+        const username = (body.username ?? '').trim();
+        if (!/^[a-zA-Z][a-zA-Z0-9-]{1,39}$/.test(username)) {
+          throw new HttpError(400, 'Username must start with a letter and use letters, digits or dashes.');
+        }
+        const password = generateTempPin(6);
+        const { data: created, error: ce } = await svc.auth.admin.createUser({
+          email: usernameToEmail(username, adv.slug),
+          password,
+          email_confirm: true,
+          user_metadata: { society: adv.slug, advertiser: true },
+        });
+        if (ce || !created.user) {
+          const taken = /already|exists|registered/i.test(ce?.message ?? '');
+          throw new HttpError(
+            taken ? 409 : 400,
+            taken ? 'That username is taken.' : (ce?.message ?? 'Could not create login.'),
+          );
+        }
+        const { error: le } = await svc.rpc('_create_advertiser_login', {
+          p_actor: actor.id,
+          p_user: created.user.id,
+          p_advertiser: body.advertiser_id,
+          p_name: body.full_name ?? '',
+        });
+        if (le) {
+          await svc.auth.admin.deleteUser(created.user.id);
+          rpcError(le);
+        }
+        await svc.rpc('_log_admin_action', {
+          p_actor: actor.id,
+          p_society: adv.society_id,
+          p_action: 'create_advertiser_login',
+          p_details: { username: username.toUpperCase(), name: body.full_name ?? '' },
+        });
+        return json(req, { username: username.toUpperCase(), password });
+      }
+
+      case 'reset_advertiser_password': {
+        if (!body.login_id || !UUID_RE.test(body.login_id)) throw new HttpError(400, 'Missing advertiser login.');
+        const { data: info, error } = await svc.rpc('_advertiser_for_admin_action', {
+          p_actor: actor.id,
+          p_advertiser: null,
+          p_login: body.login_id,
+        });
+        if (error) rpcError(error);
+        const ctx = info as { user_id: string; society_id: string };
+        const { data: target } = await svc.auth.admin.getUserById(ctx.user_id);
+        const username = (target.user?.email ?? '').split('@')[0]?.toUpperCase() ?? '';
+        const password = generateTempPin(6);
+        const { error: ue } = await svc.auth.admin.updateUserById(ctx.user_id, { password });
+        if (ue) throw new HttpError(400, ue.message);
+        const { error: pe } = await svc.rpc('_after_password_reset', { p_actor: actor.id, p_user: ctx.user_id });
+        if (pe) rpcError(pe);
+        await svc.rpc('_log_admin_action', {
+          p_actor: actor.id,
+          p_society: ctx.society_id,
+          p_action: 'reset_advertiser_password',
           p_details: { user_id: ctx.user_id, username },
         });
         return json(req, { username, password });

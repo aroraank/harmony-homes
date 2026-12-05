@@ -58,6 +58,8 @@ const VehiclesPage = lazy(() => import('./pages/vehicles/VehiclesPage'));
 const VehicleApprovalPage = lazy(() => import('./pages/vehicles/VehicleApprovalPage'));
 const VisitorLogPage = lazy(() => import('./pages/admin/VisitorLogPage'));
 const GateLoginsPage = lazy(() => import('./pages/admin/GateLoginsPage'));
+const AdsPage = lazy(() => import('./pages/admin/AdsPage'));
+const AdvertiserHome = lazy(() => import('./pages/advertiser/AdvertiserHome'));
 const GatePage = lazy(() => import('./pages/gate/GatePage'));
 // Move money between funds: disabled for now.
 // const TransferPage = lazy(() => import('./pages/admin/TransferPage'));
@@ -92,10 +94,11 @@ function Protected() {
         <GatePage />
       </Suspense>
     );
+  // No membership: an advertiser gets their preview screen, everyone else the "no access" page.
   if (!active)
     return (
       <Suspense fallback={<Splash />}>
-        <NoAccessPage />
+        <AdvertiserHome fallback={<NoAccessPage />} />
       </Suspense>
     );
   return <AppShell />;
@@ -201,6 +204,7 @@ export default function App() {
         <Route path="admin/alerts" element={<AlertsPage />} />
         <Route path="admin/visitors" element={<VisitorLogPage />} />
         <Route path="admin/gate-logins" element={<GateLoginsPage />} />
+        <Route path="admin/ads" element={<AdsPage />} />
         {/* Move money between funds: disabled for now — redirect any direct link to home. */}
         <Route path="admin/transfer" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

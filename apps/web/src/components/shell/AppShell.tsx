@@ -22,6 +22,7 @@ import { stopViewAs } from '@/lib/viewAs';
 import { brand } from '@/brand';
 import { cn } from '@/lib/utils';
 import { NoticeGate } from './NoticeGate';
+import { AdPopup } from '../ads/AdPopup';
 import { WelcomeDialog } from '../WelcomeDialog';
 import { VehiclePrompt } from '../VehiclePrompt';
 import { VehicleApprovalAlarm } from '../VehicleApprovalAlarm';
@@ -145,7 +146,7 @@ export function AppShell() {
         )}
       </header>
 
-      <main className="flex flex-1 flex-col px-4 pb-32 pt-4">
+      <main className="flex min-w-0 flex-1 flex-col overflow-x-clip px-4 pb-32 pt-4">
         <Suspense fallback={<ListSkeleton rows={4} />}>
           <Outlet />
         </Suspense>
@@ -205,6 +206,7 @@ export function AppShell() {
       {!viewOnly && <VehicleApprovalAlarm societyId={m.societyId} />}
       {!viewOnly && <ExpenseDueDialog />}
       {!viewOnly && <NoticeGate />}
+      {!viewOnly && <AdPopup />}
     </div>
   );
 }

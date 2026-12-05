@@ -107,3 +107,11 @@ unrecorded case got the stronger treatment. One change, in `components/VehicleKi
   one-tap "remove all tenant vehicles". Admin Home card shows vehicle registration status per flat.
 - **Tests:** `supabase/tests/fee_vehicle.test.sql` (run on a scratch DB after all migrations + seed).
 - To deploy: run the migration (`supabase db push`), then push the web app once. No edge function changes.
+
+### Added 4 Dec 2026 — local advertisements
+- **Migration** `supabase/migrations/20261204000001_advertisements.sql` (additive, safe to re-run): ad tables,
+  RPCs, advertiser logins and two storage policies. Test: `supabase/tests/advertisements.test.sql`.
+- **Edge function** `admin-users`: new `create_advertiser_login` and `reset_advertiser_password` actions.
+- **Web:** ad box + one-time pop-up on Home, `/admin/ads` (needs "manage settings"), read-only advertiser screen.
+- To deploy: run the migration in the SQL Editor, redeploy `admin-users`, then push.
+- 5 Dec: advertiser full address (`20261205000001_advertiser_address.sql`, run after the above).

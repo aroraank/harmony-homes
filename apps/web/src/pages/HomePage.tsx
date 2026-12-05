@@ -1,3 +1,4 @@
+import { HomeAdSpot } from '@/components/ads/HomeAdSpot';
 import { MyPending } from '@/components/MyPending';
 import { ExpenseDueBanner } from '@/components/ExpenseDue';
 import { CollectionsList } from '@/components/CollectionsList';
@@ -104,6 +105,8 @@ export default function HomePage() {
       </div>
 
       {!viewOnly && <VehicleApprovalBanner societyId={m.societyId} />}
+
+      <HomeAdSpot />
 
       {d.admin && !viewOnly && <ExpenseDueBanner />}
 
@@ -277,46 +280,34 @@ function SocietyPaymentAlert({ f, isAdmin }: { f: Dashboard['fixed_expenses'][nu
   const { t } = useTranslation();
   const { overdue } = expenseState(f);
   return (
-    <Card className="border-amber-200 bg-amber-50/80 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
-      <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
-          <Wallet className="size-5" />
+    <Card className="border-amber-200 bg-amber-50/80 px-3 py-2.5 dark:border-amber-500/25 dark:bg-amber-500/10">
+      <div className="flex items-center gap-2.5">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+          <Wallet className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+          <p className="truncate text-[10.5px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
             {t('Society payment pending')}
           </p>
-          <p className="truncate font-bold">{f.title}</p>
+          <p className="truncate text-[13.5px] font-bold leading-tight">{f.title}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-amber-200/70 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-500/25 dark:text-amber-200">
-          {t('Unpaid')}
-        </span>
-      </div>
-      <div className="mt-3 flex items-end justify-between gap-3 border-t border-amber-200/80 pt-3 dark:border-amber-500/20">
-        <div>
-          <p className="text-[11.5px] text-muted-foreground">{t('Amount to be paid')}</p>
-          <p className="tabular text-xl font-extrabold">{formatINR(f.amount_paise)}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-[11.5px] text-muted-foreground">{t('Payment status')}</p>
-          <p className="text-[14px] font-bold text-amber-700 dark:text-amber-300">
+        <div className="shrink-0 text-right">
+          <p className="tabular text-[16px] font-extrabold leading-tight">{formatINR(f.amount_paise)}</p>
+          <p className="text-[11.5px] font-bold text-amber-700 dark:text-amber-300">
             {overdue ? t('Overdue') : t('Due soon')}
           </p>
         </div>
       </div>
-      <p className="mt-2 rounded-lg bg-white/70 px-2.5 py-1.5 text-[12px] font-semibold text-amber-900 dark:bg-white/5 dark:text-amber-200">
-        {isAdmin
-          ? t('Admin responsibility: pay this from the society fund and mark it as paid.')
-          : t('The society admins are responsible for paying this. Nothing to pay from your side.')}
-      </p>
-      <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-        {t("This is a society payment, separate from your flat's dues.")}
-      </p>
-      {isAdmin && f.draft_id && (
-        <Button size="sm" variant="outline" asChild className="mt-3 w-full">
-          <Link to={`/admin/expense?draft=${f.draft_id}`}>{t('Mark as paid')}</Link>
-        </Button>
-      )}
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-amber-200/80 pt-2 dark:border-amber-500/20">
+        <p className="min-w-0 text-[11.5px] font-semibold leading-snug text-amber-900 dark:text-amber-200">
+          {isAdmin ? t('Pay from the society fund') : t('Admins pay this. Nothing due from you.')}
+        </p>
+        {isAdmin && f.draft_id && (
+          <Button size="sm" variant="outline" asChild className="h-8 shrink-0 text-[12px]">
+            <Link to={`/admin/expense?draft=${f.draft_id}`}>{t('Mark as paid')}</Link>
+          </Button>
+        )}
+      </div>
     </Card>
   );
 }
@@ -407,7 +398,7 @@ function BalanceHero() {
   const earlierFunds = (p?.funds ?? []).filter((f) => !f.scope_label && (f.earlier_balance_paise ?? 0) !== 0);
   return (
     <Card className="overflow-hidden p-0 shadow-lift">
-      <div className="hero-gradient relative overflow-hidden px-4 pb-4 pt-3.5 text-white">
+      <div className="hero-gradient relative overflow-hidden px-3.5 pb-3 pt-2.5 text-white">
         <div
           aria-hidden
           className="absolute -right-10 -top-12 size-44 rounded-full bg-lime-300/35 blur-2xl"
@@ -428,16 +419,16 @@ function BalanceHero() {
               {t('All flats')}
             </span>
           </div>
-          <p className="tabular mt-2 text-[38px] font-extrabold leading-none tracking-tight">
+          <p className="tabular mt-1.5 text-[30px] font-extrabold leading-none tracking-tight">
             {p ? formatINR(p.totals.balance_paise) : '—'}
           </p>
-          <p className="mt-1.5 text-[11.5px] font-extrabold uppercase tracking-wide text-lime-200">
+          <p className="mt-1 text-[10.5px] font-extrabold uppercase tracking-wide text-lime-200">
             {t('After expenses · counted from Sep 2026')}
           </p>
           {received > 0 && (
             <Link
               to={`/reports/month/${cur}`}
-              className="glass mt-3 flex items-center justify-between gap-3 rounded-2xl px-3 py-2"
+              className="glass mt-2 flex items-center justify-between gap-3 rounded-xl px-3 py-1.5"
             >
               <span className="text-[12.5px] font-semibold text-white/90">
                 {t('Received in {{m}}', { m: periodLabel(cur) })}
@@ -452,9 +443,9 @@ function BalanceHero() {
       </div>
 
       {(received > 0 || overallFunds.length > 0 || scopedFunds.length > 0 || earlierFunds.length > 0) && (
-        <div className="divide-y px-4 py-1">
+        <div className="divide-y px-3.5">
           {received > 0 && (
-            <div className="py-1.5">
+            <div className="py-1">
               <p className="pt-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                 {t('This month came in for')}
               </p>
@@ -470,7 +461,7 @@ function BalanceHero() {
             </div>
           )}
           {(overallFunds.length > 0 || scopedFunds.length > 0 || earlierFunds.length > 0) && (
-            <div className="py-1.5">
+            <div className="py-1">
               <p className="pt-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                 {t('Money held in each fund')}
               </p>
@@ -521,11 +512,11 @@ function BalanceRow({ label, value, tag, to }: { label: string; value: number; t
     </>
   );
   return to ? (
-    <Link to={to} className="flex items-center gap-2 py-2 transition-colors hover:text-primary">
+    <Link to={to} className="flex items-center gap-2 py-1 transition-colors hover:text-primary">
       {body}
     </Link>
   ) : (
-    <div className="flex items-center gap-2 py-2">{body}</div>
+    <div className="flex items-center gap-2 py-1">{body}</div>
   );
 }
 
@@ -535,7 +526,7 @@ function MyFlatCard({ d, monthlyOn }: { d: Dashboard; monthlyOn: boolean }) {
   const pending = mine.pending_paise;
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between gap-3 p-4">
+      <div className="flex items-center justify-between gap-3 px-3.5 py-2">
         <div className="min-w-0">
           <p className="text-[12.5px] font-semibold text-muted-foreground">
             {t('My flat')} · <span className="tabular">{unitLabel(mine.unit_code)}</span>
@@ -556,8 +547,8 @@ function MyFlatCard({ d, monthlyOn }: { d: Dashboard; monthlyOn: boolean }) {
           <p
             className={
               pending > 0
-                ? 'tabular text-2xl font-extrabold text-debit'
-                : 'tabular text-2xl font-extrabold text-credit'
+                ? 'tabular text-xl font-extrabold leading-tight text-debit'
+                : 'tabular text-xl font-extrabold leading-tight text-credit'
             }
           >
             {formatINR(pending > 0 ? pending : mine.advance_paise)}
@@ -565,21 +556,21 @@ function MyFlatCard({ d, monthlyOn }: { d: Dashboard; monthlyOn: boolean }) {
         </div>
       </div>
       {mine.pending_claims > 0 && (
-        <p className="mx-4 mb-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+        <p className="mx-3.5 mb-2 rounded-xl bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
           {t('{{count}} payment claim(s) waiting for admin verification', { count: mine.pending_claims })}
         </p>
       )}
       <div
-        className={`grid gap-2 border-t bg-muted/30 p-3 ${monthlyOn || pending > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}
+        className={`grid gap-2 border-t bg-muted/30 px-2.5 py-1.5 ${monthlyOn || pending > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}
       >
         {(monthlyOn || pending > 0) && (
-          <Button asChild variant={pending > 0 ? 'hero' : 'secondary'}>
+          <Button asChild size="sm" variant={pending > 0 ? 'hero' : 'secondary'}>
             <Link to="/pay">
               <Wallet /> {pending > 0 ? t('Pay {{amount}}', { amount: formatINR(pending) }) : t('Pay')}
             </Link>
           </Button>
         )}
-        <Button asChild variant="outline">
+        <Button asChild size="sm" variant="outline">
           <Link to="/dues">
             <ClipboardList /> {t('My dues')}
           </Link>
@@ -860,13 +851,13 @@ function MonthProgress({ d }: { d: Dashboard }) {
   const net = d.month.collected_paise - d.month.spent_paise;
   return (
     <Link to={`/reports/month/${d.period}`} className="block">
-      <Card className="p-4 transition-colors hover:bg-secondary/40">
+      <Card className="p-3 transition-colors hover:bg-secondary/40">
         <div className="flex items-center justify-between">
           <p className="font-bold">{t('{{m}} collection', { m: periodLabel(d.period) })}</p>
           <span className="text-[13px] font-semibold text-primary">{pct}%</span>
         </div>
         <div
-          className="mt-3 h-3 overflow-hidden rounded-full bg-muted"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
           role="progressbar"
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -877,7 +868,7 @@ function MonthProgress({ d }: { d: Dashboard }) {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <div className="tabular mt-2 flex justify-between text-[13px]">
+        <div className="tabular mt-1.5 flex justify-between text-[13px]">
           <span>
             <strong>{formatINR(d.month.collected_paise)}</strong>{' '}
             <span className="text-muted-foreground">{t('collected')}</span>
@@ -886,7 +877,7 @@ function MonthProgress({ d }: { d: Dashboard }) {
             {t('of')} {formatINR(d.month.expected_paise)}
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+        <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
           {(
             [
               ['paid', t('Paid'), (c.paid ?? 0) + (c.advance ?? 0), 'text-credit'],
@@ -895,13 +886,13 @@ function MonthProgress({ d }: { d: Dashboard }) {
               ['waived', t('Waived'), c.waived ?? 0, 'text-muted-foreground'],
             ] as const
           ).map(([k, label, n, cls]) => (
-            <div key={k} className="rounded-xl bg-muted/50 py-2">
-              <p className={`tabular text-lg font-extrabold ${cls}`}>{n}</p>
-              <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
+            <div key={k} className="rounded-lg bg-muted/50 py-1">
+              <p className={`tabular text-[14px] font-extrabold leading-tight ${cls}`}>{n}</p>
+              <p className="text-[10px] font-semibold leading-tight text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[12.5px] text-muted-foreground">
+        <p className="mt-2 text-[12.5px] text-muted-foreground">
           {t('Spent this month')}:{' '}
           <strong className="text-foreground">{formatINR(d.month.spent_paise)}</strong>
           {' · '}
